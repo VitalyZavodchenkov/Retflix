@@ -1,0 +1,3 @@
+ALTER TABLE Episode
+ADD CONSTRAINT FK_Episode_Serial
+FOREIGN KEY (serialID) REFERENCES Serial(ID);

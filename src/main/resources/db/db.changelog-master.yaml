@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: createEpisodeTable
+      author: vitalyzavodchenkov
+      changes:
+        - sqlFile:
+            path: db/createepisodetable.sql
+  - changeSet:
+      id: createSerialTable
+      author: vitalyzavodchenkov
+      changes:
+        - sqlFile:
+            path: db/createserialtable.sql
+  - changeSet:
+      id: alterEpisodeTable
+      author: vitalyzavodchenkov
+      changes:
+        - sqlFile:
+            path: db/alterepisodetable.sql

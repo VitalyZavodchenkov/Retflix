@@ -1,0 +1,124 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - postgres
+
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin_container
+    environment:
+      PGADMIN_DEFAULT_EMAIL: vitalyzavodchenkov@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: webpoint988
+    ports:
+      - "5738:80"
+    networks:
+      - postgres
+    depends_on:
+      - postgres
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: vitalyzavodchenkov
+      MINIO_ROOT_PASSWORD: webpoint988
+    command: server --console-address ":9001" /data
+    networks:
+      - minio
+
+  service-discovery-eureka:
+    image: service-discovery-eureka
+    container_name: service-discovery-eureka
+    ports:
+      - "8761:8761"
+    networks:
+      - eureka
+
+  api-gateway:
+    image: api-gateway
+    container_name: api-gateway
+    environment:
+      - EUREKA_CLIENT_URL=http://service-discovery-eureka:8761/eureka/
+    ports:
+      - "5667:5667"
+    networks:
+      - eureka
+      - front
+
+  retflix:
+    image: retflix
+    container_name: retflix
+    environment:
+      - SPRING_DATASOURSE_URL=jdbc:postgresql://postgres:5432/RetflixDB
+      - SPRING_DATASOURSE_USERNAME=postgres
+      - SPRING_DATASOURSE_PASSWORD=postgres
+      - EUREKA_CLIENT_URL=http://service-discovery-eureka:8761/eureka/
+    ports:
+      - "5333:5333"
+    networks:
+      - eureka
+      - postgres
+
+  retflix-user:
+    image: retflix-user
+    container_name: retflix-user
+    environment:
+      - SPRING_DATASOURSE_URL=jdbc:postgresql://postgres:5432/retflixuserdb
+      - SPRING_DATASOURSE_USERNAME=postgres
+      - SPRING_DATASOURSE_PASSWORD=postgres
+      - EUREKA_CLIENT_URL=http://service-discovery-eureka:8761/eureka/
+    ports:
+      - "9090:9090"
+    networks:
+      - eureka
+      - postgres
+
+  retflix-video:
+    image: retflix-video
+    container_name: retflix-video
+    environment:
+      - MINIO_URL=http://minio:9000
+      - MINIO_BUCKET=serials
+      - MINIO_USER=vitalyzavodchenkov
+      - MINIO_PASSWORD=webpoint988
+      - EUREKA_CLIENT_URL=http://service-discovery-eureka:8761/eureka/
+    ports:
+      - "8083:8692"
+    networks:
+      - eureka
+      - minio
+    depends_on:
+      - minio
+
+  retflix-client:
+    image: retflix-client
+    container_name: retflix-client
+    ports:
+      - "3000:3000"
+    networks:
+      - front
+
+networks:
+  postgres:
+    driver: bridge
+  eureka:
+    driver: bridge
+  minio:
+    driver: bridge
+  front:
+    driver: bridge
